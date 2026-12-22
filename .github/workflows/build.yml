@@ -20,6 +20,11 @@
 # also part of what makes a release reproducible: the compiler it ships goes
 # into the bytes of every library built here. Moving to a newer image is a
 # deliberate change (bump bindgen in cr-sqlite's lockfile first), not a drift.
+# The Apple jobs run on macos-15: GitHub retired the macos-14 image (jobs on it
+# are refused with "configuration 'macos-14-arm64-us-default' is not
+# supported"). The deployment targets stay pinned in the scripts (macOS 14.0,
+# iOS 16.0), but the newer Xcode means the next Apple build is not
+# byte-identical to the last release.
 
 name: build
 
@@ -39,7 +44,7 @@ jobs:
   # macos-13 runner (the last one, deprecation-bound). HelloHQ targets Apple
   # Silicon, so we ship a single arm64 slice.
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2
         with: { egress-policy: audit }
@@ -282,7 +287,7 @@ jobs:
 
   # ── iOS (device arm64 + simulator) → xcframework ────────────────────────────
   ios:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2
         with: { egress-policy: audit }
