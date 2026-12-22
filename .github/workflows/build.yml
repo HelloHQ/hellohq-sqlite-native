@@ -271,8 +271,6 @@ jobs:
             }
             [Environment]::SetEnvironmentVariable($n, [string]$v, 'Process')
           }
-            [Environment]::SetEnvironmentVariable($n, [string]$v, 'Process')
-          }
           # Fail loudly: a release artifact that is not signed is a defect, not a
           # staging nicety.
           pwsh scripts/sign-windows-authenticode.ps1 -Path (Join-Path $PWD 'dist\windows-x64')
