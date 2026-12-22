@@ -69,6 +69,11 @@ lipo -create "${WORK}/sc-sim-arm64.dylib" "${WORK}/sc-sim-x86_64.dylib" -output 
 #       `strip -S` then drops the debug map from the shipped dylib. Neither step
 #       changes the dylib's UUID, which is what ties it to its dSYM.
 echo "▸ cr-sqlite dynamic dylib slices (+ dSYMs)"
+# cr-sqlite's pinned bindgen (0.68.1) hands clang the triple
+# `arm64-apple-ios-sim`, which Xcode 16's clang rejects ("version 'sim' in
+# target triple … is invalid"). Give it the spelling clang accepts; bindgen
+# uses an explicit --target instead of its own. Applies to that target only.
+export BINDGEN_EXTRA_CLANG_ARGS_aarch64_apple_ios_sim="--target=arm64-apple-ios-simulator"
 cr_slice() { # <ios-rust-target> <out.dylib> <out.dSYM>
   ( cd "${SRC}/cr-sqlite/core"
     make clean >/dev/null 2>&1 || true
