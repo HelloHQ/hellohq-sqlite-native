@@ -11,6 +11,15 @@
 #
 # Supply chain: every `uses:` is pinned to a full commit SHA (the `# vN` comment
 # records the human-readable version); OSSF Scorecard enforces this.
+#
+# Runner images are pinned too: every Ubuntu job runs on ubuntu-24.04, never
+# ubuntu-latest. When ubuntu-latest moved to 26.04 (Nov 2026) its newer libclang
+# broke cr-sqlite's pinned bindgen 0.68.1 — sqlite3_capi's generated bindings
+# lost the sqlite3_api_routines fields and the nested sqlite3_index_info names,
+# failing linux, android and windows-crsqlite with E0432/E0609. The image is
+# also part of what makes a release reproducible: the compiler it ships goes
+# into the bytes of every library built here. Moving to a newer image is a
+# deliberate change (bump bindgen in cr-sqlite's lockfile first), not a drift.
 
 name: build
 
@@ -48,7 +57,7 @@ jobs:
 
   # ── Linux x86_64 ────────────────────────────────────────────────────────────
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2
         with: { egress-policy: audit }
@@ -84,7 +93,7 @@ jobs:
   #
   # Cheap compared to the other legs: no Rust, no OpenSSL, no tcl.
   linux-sqlite3mc:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2
         with: { egress-policy: audit }
@@ -132,7 +141,7 @@ jobs:
           path: dist/windows-x64/*
 
   windows-crsqlite:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2
         with: { egress-policy: audit }
@@ -291,7 +300,7 @@ jobs:
 
   # ── Android (arm64-v8a, armeabi-v7a, x86_64) ────────────────────────────────
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2
         with: { egress-policy: audit }
@@ -328,7 +337,7 @@ jobs:
   # provenance gate yet (emulator flakiness); tighten once it's reliably green.
   android-contract:
     needs: android
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2
         with: { egress-policy: audit }
@@ -359,7 +368,7 @@ jobs:
   provenance:
     needs: [macos, linux, linux-sqlite3mc, windows, ios, android]
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       id-token: write        # SLSA provenance signing
